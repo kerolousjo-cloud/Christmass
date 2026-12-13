@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin · Christmas invitations</title>
+<meta name="claude:search" content="Private organizer page for a family Christmas gathering. Lists every guest with their personal invitation code and a ready message, with WhatsApp, copy and share buttons, plus a link to the tombola organizer panel. Admin only.">
+<style>
+:root{--bg:#fbf6ee;--card:#fff;--ink:#2b1d1d;--muted:#7a6666;--red:#a8212b;--green:#1f6b45;--line:#e8dccb;--gold:#b8892b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1214;--card:#261a1d;--ink:#f6ecdf;--muted:#b9a79a;--red:#e0555f;--green:#58c08a;--line:#3b2a2e;--gold:#e2b857}}
+:root[data-theme="dark"]{--bg:#1a1214;--card:#261a1d;--ink:#f6ecdf;--muted:#b9a79a;--red:#e0555f;--green:#58c08a;--line:#3b2a2e;--gold:#e2b857}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.6;padding:16px}
+.wrap{max-width:680px;margin:0 auto}
+h1{font-size:22px;margin:6px 0 2px;color:var(--red)}
+.muted{color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+input,textarea{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:190px;direction:rtl;line-height:1.7}
+button,a.b{display:inline-block;font:inherit;font-weight:700;border:0;border-radius:10px;padding:9px 14px;margin:6px 6px 0 0;background:var(--red);color:#fff;text-decoration:none;cursor:pointer}
+button.g,a.g{background:var(--green)}button.o{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.sent{background:var(--gold);color:#2b1d1d}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.nm{font-weight:700;font-size:17px;direction:rtl}.cd{font-family:ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px 8px}
+.kid{font-size:12px;background:var(--gold);color:#2b1d1d;border-radius:8px;padding:1px 7px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:3}
+summary{cursor:pointer;font-weight:700}
+.hide{display:none}
+</style></head><body><div class="wrap">
+
+<div id="gate" class="card">
+  <h1>🔒 Admin</h1>
+  <p class="muted">Enter your personal invitation code to open the organizer page.</p>
+  <input id="gcode" dir="ltr" autocomplete="off" autocapitalize="none" placeholder="your code">
+  <button id="ggo">Unlock</button>
+  <div id="gerr" class="muted" style="color:var(--red)"></div>
+</div>
+
+<div id="app" class="hide">
+  <h1>🎄 Hello <span id="me" dir="rtl"></span></h1>
+  <div class="muted">Send each person their private invitation. Nothing is sent automatically: each button opens WhatsApp (or your share sheet) with the message ready.</div>
+
+  <div class="card">
+    <b>🎲 Tombola organizer panel</b>
+    <div class="muted">Draw numbers, see who is about to win, set the difficulty.</div>
+    <a class="b g" id="tomadm" target="_blank" rel="noopener">Open organizer panel</a>
+    <button class="o" id="tomcopy">Copy link</button>
+  </div>
+
+  <div class="card"><b>🍽️ Who brings what</b><div id="tasks" style="margin-top:6px;direction:rtl;text-align:right"></div></div>
+
+  <details class="card"><summary>⚙️ Links &amp; message template</summary>
+    <p class="muted">Invitation link (what guests open)</p><input id="invurl" dir="ltr">
+    <p class="muted">Tombola link</p><input id="tomurl" dir="ltr">
+    <p class="muted">Message template. Use {greet} {name} {link} {code}</p><textarea id="tpl"></textarea>
+    <button class="o" id="reset">Reset to default</button>
+  </details>
+
+  <div class="top">
+    <input id="q" placeholder="Search a name…">
+    <div class="muted" id="count" style="margin-top:4px"></div>
+  </div>
+  <div id="list"></div>
+  <p class="muted">Tip: type each person's phone number once (Egyptian numbers start with 0, others with +country code). It is saved on this phone only, and "WhatsApp" then opens that chat directly.</p>
+</div>
+
+<script>
+const G={"abhxt6": "ايمان نعيم", "hsxm8v": "ماثيو مرقص (طفل)", "v63vy6": "مايكل مرقص (طفل)", "ph6w6c": "جرمين جوليان", "x6xwfe": "مادونا جوليان", "b8j2mb": "جاسون جرجس (طفل)", "av25kt": "جوليان فاروق", "tzzn9k": "جرجس زكريا", "cs4nq3": "مرقص عادل", "refk6g": "اسطفانوس فواد", "827v8x": "مارينا فرج", "88pp3q": "موسى اسطفانوس (طفل)", "az72ms": "ايريني ديمتري", "2n78qj": "جوناثان كيرلس (طفل)", "7d24y4": "روز كيرلس (طفلة)", "6a4b4n": "كيرلس فواد", "admucf": "طنط جيهان", "5tvag8": "عمو فواد", "ayghsa": "اماني نعيم", "h4ysja": "روماني فكري", "gc28c8": "مينا روماني", "j5q2nd": "مريم روماني", "gx3uve": "كيرلس خطيب مريم", "uj4mw2": "كاترين روماني", "cq6yej": "ابو سيفين كمال", "5eyeyh": "انطوانيت نعيم", "r3r29t": "طوني نعيم", "cs3azy": "امال نعيم", "6qda4p": "سارة فواد", "57syct": "مارفينووو", "amejbh": "كيرلس جوليان"};
+const TASKS={"ayghsa": "المشروبات الساخنة والزيوت وكل ما هو موجود في البيت (بيبسي، كوبايات...)", "abhxt6": "السمك للعشاء: ٦ كيلو", "x6xwfe": "فشار وسلطات وكوكيز", "uj4mw2": "اسناكس وبطاطس", "ph6w6c": "بسكوت وشوكلاتات وهدايا الميني جيمز", "gc28c8": "عيش السندوتشات (حجم وسط)", "amejbh": "هدايا الطمبلة"};
+const ADMIN_ID="amejbh";
+const INV=new URL("./",location.href).href, TOM=new URL("tombola.html",location.href).href, TOMHASH="admin-x7q4m9";
+const DEF_TPL="{greet} 🎄\n\nأنتم مدعوون لحفل عيد الميلاد العائلي يوم الأحد ٢٧/١٢، الأبواب تفتح ٢ مساءً، والطمبلة ٧ مساءً (البرنامج الكامل في دعوتك) في بيت روماني فكري.\n\n🎁 رابط الدعوة: {link}\n🔑 كودك الخاص: {code}{task}\n\nافتح الرابط، اكتب الكود، رتّب الصورة، ثم افتح الهدية لتجد دعوتك 🤫 ولا تعطِ كودك لأحد.";
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const $=id=>document.getElementById(id);
+const rx=/\s*\(طفل[ة]?\)/;
+
+function unlock(){$("gate").classList.add("hide");$("app").classList.remove("hide");start()}
+function tryGate(){const c=$("gcode").value.trim().toLowerCase();if(c===ADMIN_ID){store.set("adm-ok",1);unlock()}else $("gerr").textContent="Wrong code."}
+$("ggo").addEventListener("click",tryGate);
+$("gcode").addEventListener("keydown",e=>{if(e.key==="Enter")tryGate()});
+if(store.get("adm-ok",0)===1)unlock();
+
+function start(){
+  $("me").textContent=G[ADMIN_ID].replace(rx,"");
+  let cfg=store.get("adm-cfg",{});
+  const phones=store.get("adm-phones",{}),sent=store.get("adm-sent",{});
+  const cur=()=>({inv:(cfg.inv||INV),tom:(cfg.tom||TOM),tpl:(cfg.tpl||DEF_TPL)});
+  $("invurl").value=cur().inv;$("tomurl").value=cur().tom;$("tpl").value=cur().tpl;
+  function saveCfg(){cfg={inv:$("invurl").value.trim(),tom:$("tomurl").value.trim(),tpl:$("tpl").value};store.set("adm-cfg",cfg);paint()}
+  ["invurl","tomurl","tpl"].forEach(i=>$(i).addEventListener("input",saveCfg));
+  $("reset").addEventListener("click",()=>{cfg={};store.set("adm-cfg",cfg);$("invurl").value=INV;$("tomurl").value=TOM;$("tpl").value=DEF_TPL;paint()});
+
+  const admUrl=()=>cur().tom.split("#")[0]+"#"+TOMHASH;
+  function msg(id){
+    const n=G[id],nm=n.replace(rx,""),kid=n.indexOf("(طفل")>-1;
+    const greet=kid?("دعوة لـ "+nm+" (للأم: افتحي الرابط على موبايلك لطفلك)"):("أهلاً "+nm);
+    const task=TASKS[id]?"\n\n🍽️ مهمتك في الحفل: "+TASKS[id]:"";
+    return cur().tpl.split("{task}").join(task).split("{greet}").join(greet).split("{name}").join(nm).split("{link}").join(cur().inv.split("#")[0]+"#"+id).split("{code}").join(id);
+  }
+  function norm(p){let d=(p||"").replace(/[^\d+]/g,"");if(!d)return"";if(d[0]==="+")return d.slice(1).replace(/\D/g,"");d=d.replace(/\D/g,"");if(d.indexOf("00")===0)return d.slice(2);if(d[0]==="0")return"20"+d.slice(1);return d}
+  function copy(t,btn){const ok=()=>{const o=btn.textContent;btn.textContent="Copied ✓";setTimeout(()=>btn.textContent=o,1400)};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
+    function fb(){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){}a.remove()}}
+  const tl=$("tasks");Object.keys(TASKS).forEach(i=>{const d=document.createElement("div");d.style.padding="4px 0";const b=document.createElement("b");b.textContent=G[i].replace(rx,"")+": ";d.append(b,TASKS[i]);tl.appendChild(d)});
+  $("tomadm").href=admUrl();
+  $("tomcopy").addEventListener("click",e=>copy(admUrl(),e.target));
+
+  const list=$("list"),ids=Object.keys(G);
+  const els={};
+  ids.forEach(id=>{
+    const n=G[id],kid=n.indexOf("(طفل")>-1;
+    const card=document.createElement("div");card.className="card";
+    const top=document.createElement("div");top.className="row";
+    const nm=document.createElement("span");nm.className="nm";nm.textContent=n.replace(rx,"");
+    const cd=document.createElement("span");cd.className="cd";cd.textContent=id;
+    top.append(nm,cd);
+    if(kid){const k=document.createElement("span");k.className="kid";k.textContent="child · send to mother";top.appendChild(k)}
+    const ph=document.createElement("input");ph.type="tel";ph.placeholder="Phone (optional)";ph.value=phones[id]||"";ph.style.marginTop="8px";
+    ph.addEventListener("input",()=>{phones[id]=ph.value;store.set("adm-phones",phones);paintOne(id)});
+    const wa=document.createElement("a");wa.className="b g";wa.target="_blank";wa.rel="noopener";wa.textContent="WhatsApp";
+    const cp=document.createElement("button");cp.className="o";cp.textContent="Copy message";cp.addEventListener("click",()=>copy(msg(id),cp));
+    const sh=document.createElement("button");sh.className="o";sh.textContent="Share…";
+    sh.addEventListener("click",()=>{try{if(navigator.share){navigator.share({text:msg(id)}).catch(()=>{})}else copy(msg(id),sh)}catch(e){copy(msg(id),sh)}});
+    const st=document.createElement("button");st.addEventListener("click",()=>{sent[id]=!sent[id];store.set("adm-sent",sent);paintOne(id);count()});
+    wa.addEventListener("click",()=>{if(!sent[id]){sent[id]=true;store.set("adm-sent",sent);setTimeout(()=>{paintOne(id);count()},300)}});
+    card.append(top,ph,wa,cp,sh,st);list.appendChild(card);
+    els[id]={card,wa,st,n:n.replace(rx,"")};
+  });
+  function paintOne(id){const e=els[id],p=norm(phones[id]);
+    e.wa.href="https://wa.me/"+(p?p:"")+"?text="+encodeURIComponent(msg(id));
+    e.st.className=sent[id]?"sent":"o";e.st.textContent=sent[id]?"✓ Sent":"Mark as sent"}
+  function count(){$("count").textContent="Sent: "+ids.filter(i=>sent[i]).length+" / "+ids.length}
+  function paint(){$("tomadm").href=admUrl();ids.forEach(paintOne);count()}
+  $("q").addEventListener("input",()=>{const q=$("q").value.trim();ids.forEach(id=>{els[id].card.classList.toggle("hide",q&&els[id].n.indexOf(q)<0&&id.indexOf(q.toLowerCase())<0)})});
+  paint();
+}
+</script></div></body></html>

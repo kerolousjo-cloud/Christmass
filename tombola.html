@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Christmas Tombola</title>
+<meta name="claude:search" content="A Christmas tombola (bingo) game for family. Each guest gets a full sheet of 6 cards covering numbers 1 to 90 and taps numbers as they are called, with festive alerts for full rows and cards. A separate organizer panel draws the numbers. Red and green design with falling snow.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800&display=swap">
+<style>
+:root{--red:#b3222d;--deep:#4a0b12;--green:#1f6b45;--gold:#f7d774;--ink:#fff;--cell:#fff8e6;--cellink:#7a1520;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Nunito",system-ui,sans-serif;background:radial-gradient(circle at 20% 0%,#d0343f 0,transparent 45%),radial-gradient(circle at 90% 100%,#2a8a5a 0,transparent 45%),var(--deep);overflow-x:hidden}
+.wrap{max-width:520px;margin:0 auto;padding:20px 12px 40px;position:relative;z-index:2}
+h1{font-family:"Mountains of Christmas",serif;font-size:32px;text-align:center;margin:4px 0;color:var(--gold);text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.sub{text-align:center;opacity:.9;margin:0 0 14px}
+.snow{position:fixed;top:-30px;color:#fff;opacity:.7;pointer-events:none;z-index:1;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.card{border:3px solid var(--gold);border-radius:18px;padding:10px;background:rgba(0,0,0,.28);box-shadow:0 0 0 4px var(--red),0 10px 24px rgba(0,0,0,.45);margin:18px 0 0}
+@keyframes glow{50%{box-shadow:0 0 0 4px var(--red),0 0 28px rgba(247,215,116,.55)}}
+.grid{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;direction:ltr}
+.c{aspect-ratio:1/1.15;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;border:0;padding:0;margin:0;font-family:inherit}
+.c.e{background:rgba(255,255,255,.07);color:rgba(255,255,255,.25);font-size:14px}
+.c.n{background:var(--cell);color:var(--cellink);box-shadow:0 3px 0 #d9b25f;cursor:pointer;transition:transform .15s}
+.c.n:active{transform:scale(.9)}
+.c.m{background:var(--green)!important;color:#fff;box-shadow:0 3px 0 #0f3d27;animation:pop .35s}
+.c.m:after{content:"✓";position:absolute;top:1px;right:4px;font-size:11px;color:var(--gold)}
+.c{position:relative}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:rgba(74,11,18,.92);backdrop-filter:blur(6px);margin:0 -12px;padding:8px 12px 10px;border-bottom:1px solid rgba(247,215,116,.35)}
+.lbl{font-weight:800;color:var(--gold);margin:0 4px 6px}
+.stat{display:flex;justify-content:space-between;margin:14px 4px 0;font-weight:700}
+.bar{height:10px;border-radius:9px;background:rgba(255,255,255,.18);margin:8px 4px 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#fff);transition:width .4s}
+.hintt{text-align:center;opacity:.85;font-size:14px;margin-top:14px}
+button.big{display:block;width:100%;margin:14px 0 0;padding:16px;border:0;border-radius:16px;background:linear-gradient(var(--gold),#e3b94a);color:#5a1118;font:800 22px "Nunito",sans-serif;cursor:pointer;box-shadow:0 5px 0 #a07d1f}
+button.big:disabled{opacity:.6}
+button.ghost{background:transparent;border:1px solid var(--gold);color:var(--gold);box-shadow:none;font-size:16px;padding:10px}
+.ball{width:190px;height:190px;border-radius:50%;margin:10px auto;display:flex;align-items:center;justify-content:center;font:800 84px "Nunito",sans-serif;color:#5a1118;background:radial-gradient(circle at 30% 30%,#fff,var(--gold) 60%,#c99a2c);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.ball.roll{animation:shake .15s infinite}
+@keyframes shake{50%{transform:rotate(6deg) scale(1.04)}}
+.last{display:flex;justify-content:center;gap:8px;min-height:38px;margin-bottom:10px}
+.last span{background:rgba(255,255,255,.15);border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.board{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;direction:ltr}
+.board span{text-align:center;padding:5px 0;border-radius:6px;background:rgba(255,255,255,.1);font-size:12px}
+.board span.on{background:var(--gold);color:#5a1118;font-weight:800}
+#ban{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(40,4,10,.78);text-align:center;padding:20px}
+#ban div{font-family:"Mountains of Christmas",serif;font-size:44px;color:var(--gold);animation:pop .5s}
+#ban p{font:700 18px "Nunito";color:#fff;margin:10px 0 0}
+.conf{position:fixed;top:-20px;z-index:30;pointer-events:none;animation:fall 2.6s linear forwards;font-size:26px}
+.panel{background:rgba(0,0,0,.28);border:1px solid rgba(247,215,116,.4);border-radius:14px;padding:12px;margin-top:14px}
+.panel>b,.panel summary{color:var(--gold);font-weight:800;cursor:pointer}
+.panel .l{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:15px}
+.chk label{display:block;padding:5px 0}
+.spk{display:block;text-align:center;margin-top:10px;font-size:14px}
+.cin{text-align:center;padding-top:40px}
+.cin .ok{font-size:70px}
+.cin h2{font-family:"Mountains of Christmas",serif;font-size:34px;color:var(--gold);margin:6px 0}
+.lvl{display:flex;gap:6px;margin-top:12px}
+.lvl button{flex:1;margin:0;padding:10px 4px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);font:700 15px "Nunito",sans-serif;cursor:pointer}
+.lvl button.on{background:var(--gold);color:#5a1118}
+.panel .l.danger{color:#ffb4b4;font-weight:800}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎄 Christmas Tombola 🎄</h1>
+
+  <div id="play">
+    <div class="sub" id="who" style="font-weight:800;color:var(--gold);font-size:20px"></div>
+    <p class="sub">Your full sheet: 6 cards covering every number from 1 to 90. Tap a number when it is called!</p>
+    <div class="top">
+      <div class="stat" style="margin-top:0"><span id="cnt"></span><span id="rows"></span></div>
+      <div class="bar"><i id="fill"></i></div>
+    </div>
+    <div id="tickets"></div>
+    <div class="hintt">Complete a row, then a whole card, to win the tombola 🏆</div>
+  </div>
+
+  <div id="caller" style="display:none">
+    <p class="sub">🎛️ Organizer panel</p>
+    <details class="panel" id="att"><summary id="attsum"></summary><div class="chk" id="chk"></div><button class="big ghost" id="all">Select all</button></details>
+    <div class="ball" id="ball">?</div>
+    <div class="last" id="last"></div>
+    <button class="big" id="roll">🎲 Draw a number</button>
+    <div class="lvl" id="lvl"><button data-l="normal">Normal</button><button data-l="hard">Hard</button><button data-l="extreme">Extreme</button></div>
+    <div class="sub" id="lvldesc" style="font-size:13px;margin:6px 0 0"></div>
+    <label class="spk"><input type="checkbox" id="spk" checked> Say the number out loud</label>
+    <div class="panel"><b>🔔 Events for this number</b><div id="ev"></div></div>
+    <div class="panel"><b>🏆 Prizes</b><div id="prz"></div></div>
+    <div class="panel"><b>🔥 About to win</b><div id="near"></div></div>
+    <p class="sub" id="left" style="margin-top:12px"></p>
+    <div class="board" id="board"></div>
+    <button class="big ghost" id="reset">Start a new game</button>
+  </div>
+  <div id="codeScr" class="cin" style="display:none">
+    <div class="ok">🎟️</div>
+    <h2>Christmas Tombola</h2>
+    <p class="sub">Enter your personal invitation code to open your sheet</p>
+    <input id="tcode" dir="ltr" autocomplete="off" autocapitalize="none" style="width:200px;text-align:center;font:700 20px Tajawal,sans-serif;padding:12px;border-radius:12px;border:0">
+    <button class="big" id="tgo">Enter</button>
+    <p class="sub" id="terr" style="color:#ffd0d0"></p>
+  </div>
+  <div id="checkin" class="cin" style="display:none">
+    <div class="ok">✅</div>
+    <h2 id="cin-name"></h2>
+    <p class="sub" id="cin-msg"></p>
+    <button class="big" id="toadm">Back to the organizer panel</button>
+  </div>
+</div>
+<div id="ban"><div><div id="bt"></div><p id="bp"></p></div></div>
+
+<script>
+const AR=n=>String(n);
+const rnd=n=>Math.floor(Math.random()*n);
+const GUESTS={"abhxt6": "ايمان نعيم", "ph6w6c": "جرمين جوليان", "x6xwfe": "مادونا جوليان", "av25kt": "جوليان فاروق", "tzzn9k": "جرجس زكريا", "cs4nq3": "مرقص عادل", "refk6g": "اسطفانوس فواد", "827v8x": "مارينا فرج", "az72ms": "ايريني ديمتري", "6a4b4n": "كيرلس فواد", "admucf": "طنط جيهان", "5tvag8": "عمو فواد", "ayghsa": "اماني نعيم", "h4ysja": "روماني فكري", "gc28c8": "مينا روماني", "j5q2nd": "مريم روماني", "gx3uve": "كيرلس خطيب مريم", "uj4mw2": "كاترين روماني", "cq6yej": "ابو سيفين كمال", "5eyeyh": "انطوانيت نعيم", "r3r29t": "طوني نعيم", "cs3azy": "امال نعيم", "6qda4p": "سارة فواد", "57syct": "مارفينووو", "amejbh": "كيرلس جوليان"};
+const ADMIN="admin-x7q4m9";
+function seedRng(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+  return function(){h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return (h>>>0)/4294967296}}
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ثلج */
+for(let i=0;i<22;i++){const s=document.createElement("span");s.className="snow";s.textContent="❄";
+  s.style.left=Math.random()*100+"vw";s.style.fontSize=(10+Math.random()*16)+"px";
+  s.style.animationDuration=(7+Math.random()*9)+"s";s.style.animationDelay=(-Math.random()*12)+"s";document.body.appendChild(s)}
+
+function celebrate(t,p){
+  const b=document.getElementById("ban");document.getElementById("bt").textContent=t;document.getElementById("bp").textContent=p;b.style.display="flex";
+  const E=["🎄","⭐","🎁","❄️","🎉","🔔"];
+  for(let i=0;i<36;i++){const c=document.createElement("span");c.className="conf";c.textContent=E[rnd(E.length)];
+    c.style.left=Math.random()*100+"vw";c.style.animationDelay=(Math.random()*.8)+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),3600)}
+  try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}
+  setTimeout(()=>{b.style.display="none"},2600);
+}
+document.getElementById("ban").addEventListener("click",e=>{e.currentTarget.style.display="none"});
+
+/* ===== ورقة اللاعب: ٦ كروت = ١..٩٠ ===== */
+const OPTS={1:[[0],[1],[2]],2:[[0,1],[0,2],[1,2]],3:[[0,1,2]]};
+function genStrip(r){const rnd=n=>Math.floor(r()*n);
+  const N=[9,10,10,10,10,10,10,10,11];
+  for(;;){
+    const k=[...Array(6)].map(()=>Array(9).fill(1));
+    for(let c=0;c<9;c++){let ex=N[c]-6;while(ex){const t=rnd(6);if(k[t][c]<3){k[t][c]++;ex--}}}
+    let g=0;
+    while(g++<600){
+      const sums=k.map(r=>r.reduce((a,b)=>a+b,0));
+      const hi=sums.findIndex(x=>x>15),lo=sums.findIndex(x=>x<15);
+      if(hi<0||lo<0)break;
+      const cols=[0,1,2,3,4,5,6,7,8].filter(c=>k[hi][c]>1&&k[lo][c]<3);
+      if(!cols.length)break;
+      const c=cols[rnd(cols.length)];k[hi][c]--;k[lo][c]++;
+    }
+    if(!k.every(r=>r.reduce((a,b)=>a+b,0)===15))continue;
+    const picks=[];let ok=true;
+    for(let t=0;t<6&&ok;t++){
+      let found=null;
+      for(let i=0;i<300&&!found;i++){
+        const rc=[0,0,0],pk=[];
+        for(let c=0;c<9;c++){const o=OPTS[k[t][c]][rnd(OPTS[k[t][c]].length)];pk.push(o);o.forEach(r=>rc[r]++)}
+        if(rc.every(x=>x===5))found=pk;
+      }
+      if(!found)ok=false;else picks.push(found);
+    }
+    if(!ok)continue;
+    const T=[...Array(6)].map(()=>[Array(9).fill(0),Array(9).fill(0),Array(9).fill(0)]);
+    for(let c=0;c<9;c++){
+      const lo=c===0?1:c*10,hi=c===8?90:c*10+9,pool=[];
+      for(let n=lo;n<=hi;n++)pool.push(n);
+      for(let i=pool.length-1;i>0;i--){const j=rnd(i+1);[pool[i],pool[j]]=[pool[j],pool[i]]}
+      for(let t=0;t<6;t++){
+        const nums=pool.splice(0,k[t][c]).sort((a,b)=>a-b);
+        picks[t][c].forEach((r,i)=>T[t][r][c]=nums[i]);
+      }
+    }
+    return T;
+  }
+}
+function initPlayer(id){
+  const KEY=id?"tombola-strip-v2-"+id:"tombola-strip-v1";
+  let st=store.get(KEY);
+  if(!st||!st.tickets||st.tickets.length!==6){st={tickets:genStrip(id?seedRng("tombola-"+id):Math.random),marks:[],done:[]};store.set(KEY,st)}
+  if(id)document.getElementById("who").textContent="Sheet: "+GUESTS[id];
+  const box=document.getElementById("tickets"),TOTAL=90;
+  const PAL=["#fff3a8","#ffc9e0","#b8e4ff","#c9f0c0","#e3cdfa"];
+  function refresh(){
+    box.querySelectorAll("[data-n]").forEach(b=>b.classList.toggle("m",st.marks.includes(+b.dataset.n)));
+    document.getElementById("cnt").textContent="Marked: "+AR(st.marks.length)+" of "+AR(TOTAL);
+    document.getElementById("rows").textContent="Rows: "+AR(st.done.filter(x=>typeof x==="number").length)+" · Full cards: "+AR(st.done.filter(x=>typeof x==="string").length);
+    document.getElementById("fill").style.width=(st.marks.length/TOTAL*100)+"%";
+  }
+  function check(){
+    let msg=null;
+    st.tickets.forEach((tk,t)=>{
+      tk.forEach((row,r)=>{
+        const id=t*3+r,full=row.filter(Boolean).every(x=>st.marks.includes(x)),i=st.done.indexOf(id);
+        if(full&&i<0){st.done.push(id);msg=["Full row! 🎉","Card "+AR(t+1)+": shout “Row!” out loud!"]}
+        if(!full&&i>-1)st.done.splice(i,1);
+      });
+      const tid="T"+t,tfull=tk.flat().filter(Boolean).every(x=>st.marks.includes(x)),j=st.done.indexOf(tid);
+      if(tfull&&j<0){st.done.push(tid);msg=["Tombola! 🏆","Card "+AR(t+1)+" is complete!"]}
+      if(!tfull&&j>-1)st.done.splice(j,1);
+    });
+    return msg;
+  }
+  st.tickets.forEach((tk,t)=>{
+    const card=document.createElement("div");card.className="card";
+    const l=document.createElement("div");l.className="lbl";l.textContent="🎁 Card "+AR(t+1);card.appendChild(l);
+    const g=document.createElement("div");g.className="grid";
+    tk.forEach((row,r)=>row.forEach((n,c)=>{
+      const b=document.createElement(n?"button":"div");
+      if(n){b.className="c n";b.textContent=AR(n);b.dataset.n=n;b.style.background=PAL[(c+r+t)%5];
+        b.addEventListener("click",()=>{
+          const i=st.marks.indexOf(n);if(i>-1)st.marks.splice(i,1);else st.marks.push(n);
+          const msg=check();store.set(KEY,st);refresh();if(msg)celebrate(msg[0],msg[1]);
+        })}
+      else{b.className="c e";b.textContent="❄"}
+      g.appendChild(b);
+    }));
+    card.appendChild(g);box.appendChild(card);
+  });
+  refresh();
+}
+
+/* ===== وضع المنظّم ===== */
+const STAGES=[["🥉 First row",p=>p.rows>=1,"row",1],["🥈 First full card (3 rows)",p=>p.cards>=1,"card",1],["🥇 Two full cards",p=>p.cards>=2,"card",2],["🏅 Three full cards",p=>p.cards>=3,"card",3],["💎 Four full cards",p=>p.cards>=4,"card",4],["👑 Five full cards",p=>p.cards>=5,"card",5]];
+function fill(id,lines,empty){const c=document.getElementById(id);c.textContent="";(lines.length?lines:[empty]).forEach(t=>{const d=document.createElement("div");d.className="l";d.textContent=t;c.appendChild(d)})}
+function initCaller(){
+  document.getElementById("play").style.display="none";document.getElementById("caller").style.display="block";
+  const ids=Object.keys(GUESTS);
+  let st=store.get("tombola-called-v2")||{called:[]};
+  let present=store.get("tombola-present")||[];
+  const strips={},strip=id=>strips[id]||(strips[id]=genStrip(seedRng("tombola-"+id)));
+  function stat(id,set){
+    let rows=0,cards=0,best=null;
+    strip(id).forEach((t,ti)=>{
+      const miss=t.flat().filter(x=>x&&!set.has(x));
+      t.forEach(r=>{if(r.filter(Boolean).every(x=>set.has(x)))rows++});
+      if(!miss.length)cards++;else if(!best||miss.length<best.miss.length)best={t:ti,miss};
+    });
+    return {rows,cards,best};
+  }
+  function computeWon(){
+    const won={},set=new Set();
+    st.called.forEach(n=>{set.add(n);const ss=present.map(id=>[id,stat(id,set)]);
+      STAGES.forEach((s,i)=>{if(won[i])return;const w=ss.filter(x=>s[1](x[1])).map(x=>GUESTS[x[0]]);if(w.length)won[i]={n,w}})});
+    return won;
+  }
+  function events(n,set){
+    const out=[];
+    present.forEach(id=>strip(id).forEach((t,ti)=>{
+      const rr=t.findIndex(r=>r.includes(n));if(rr<0)return;
+      const rowDone=t[rr].filter(Boolean).every(x=>set.has(x)),miss=t.flat().filter(x=>x&&!set.has(x));
+      if(!miss.length)out.push("🏆 "+GUESTS[id]+": Card "+AR(ti+1)+" is complete (3 rows) with this number!");
+      else if(rowDone)out.push("🎉 "+GUESTS[id]+": Row "+AR(rr+1)+" complete on Card "+AR(ti+1));
+      else if(miss.length===1)out.push("🔥 "+GUESTS[id]+": needs number "+AR(miss[0])+" to complete Card "+AR(ti+1));
+    }));
+    return out;
+  }
+  const ball=document.getElementById("ball"),roll=document.getElementById("roll"),board=document.getElementById("board");
+  for(let n=1;n<=90;n++){const s=document.createElement("span");s.textContent=AR(n);s.id="b"+n;board.appendChild(s)}
+  function render(){
+    const set=new Set(st.called),last=st.called[st.called.length-1];
+    st.called.forEach(n=>document.getElementById("b"+n).classList.add("on"));
+    document.getElementById("left").textContent="Drawn "+AR(st.called.length)+" · Remaining "+AR(90-st.called.length);
+    const l=document.getElementById("last");l.textContent="";
+    st.called.slice(-5,-1).reverse().forEach(n=>{const s=document.createElement("span");s.textContent=AR(n);l.appendChild(s)});
+    if(last)ball.textContent=AR(last);
+    roll.disabled=st.called.length>=90||!present.length;
+    document.getElementById("attsum").textContent="👥 Players present: "+AR(present.length)+" / "+AR(ids.length)+" (tap to edit)";
+    fill("ev",last?events(last,set):[],present.length?"Draw the first number…":"Check in the players first");
+    const won=computeWon(),next=STAGES.findIndex((s,i)=>!won[i]);
+    fill("prz",STAGES.map((s,i)=>s[0]+": "+(won[i]?won[i].w.join(", ")+" (at number "+AR(won[i].n)+")":(i===next?"⏳ In progress…":"—"))),"");
+    if(next>=0&&present.length){
+      const rows=present.map(id=>({id,m:needFor(id,set,next)})).sort((x,y)=>x.m.length-y.m.length);
+      const danger=[...new Set(rows.filter(r=>r.m.length===1).map(r=>r.m[0]))];
+      const lines=["🎯 Target prize: "+STAGES[next][0]];
+      if(danger.length)lines.push("🚨 Winning numbers right now: "+danger.join(", "));
+      rows.slice(0,6).forEach(r=>lines.push((r.m.length===1?"⚠️ ":"")+GUESTS[r.id]+(r.m.length===1?" wins if "+r.m[0]+" is called!":" needs "+r.m.length+(r.m.length<=4?": "+r.m.join(", "):""))));
+      fill("near",lines,"");
+      const nd=document.getElementById("near");if(danger.length&&nd.children[1])nd.children[1].classList.add("danger");
+    }else fill("near",[],next<0?"All prizes have been won 🎉":"Check in the players first");
+    return won;
+  }
+  /* الحضور */
+  const chk=document.getElementById("chk");
+  ids.forEach(id=>{const lb=document.createElement("label"),cb=document.createElement("input");cb.type="checkbox";cb.checked=present.includes(id);
+    cb.addEventListener("change",()=>{present=ids.filter(x=>x===id?cb.checked:present.includes(x));store.set("tombola-present",present);render()});
+    lb.append(cb," "+GUESTS[id]);chk.appendChild(lb)});
+  document.getElementById("all").addEventListener("click",()=>{present=ids.slice();store.set("tombola-present",present);chk.querySelectorAll("input").forEach(c=>c.checked=true);render()});
+  function needFor(id,set,si){
+    const S=STAGES[si],tk=strip(id);
+    if(S[2]==="row"){let best=null;tk.forEach(t=>t.forEach(r=>{const m=r.filter(x=>x&&!set.has(x));if(!best||m.length<best.length)best=m}));return best}
+    return tk.map(t=>t.flat().filter(x=>x&&!set.has(x))).sort((x,y)=>x.length-y.length).slice(0,S[3]).flat();
+  }
+  let level=store.get("tombola-level")||"normal";
+  const LV={normal:"Pure random draw.",hard:"Random, but never calls the number that would win the current prize for someone (when another choice exists).",extreme:"Always calls numbers that keep the closest player as far from winning as possible. Very long game."};
+  function setLevel(l){level=l;store.set("tombola-level",l);document.querySelectorAll("#lvl button").forEach(b=>b.classList.toggle("on",b.dataset.l===l));document.getElementById("lvldesc").textContent=LV[l]}
+  document.querySelectorAll("#lvl button").forEach(b=>b.addEventListener("click",()=>setLevel(b.dataset.l)));
+  setLevel(level);
+  function chooseNumber(rest){
+    if(level==="normal"||!present.length)return rest[rnd(rest.length)];
+    const won=computeWon(),si=STAGES.findIndex((s,i)=>!won[i]);
+    if(si<0)return rest[rnd(rest.length)];
+    const base=new Set(st.called);
+    const sc=rest.map(n=>{const s2=new Set(base);s2.add(n);let mn=1e9;present.forEach(id=>{const m=needFor(id,s2,si).length;if(m<mn)mn=m});return [n,mn]});
+    let pool;
+    if(level==="hard"){const safe=sc.filter(x=>x[1]>0);pool=safe.length?safe:sc}
+    else{const best=Math.max(...sc.map(x=>x[1]));pool=sc.filter(x=>x[1]===best)}
+    return pool[rnd(pool.length)][0];
+  }
+  /* السحب */
+  roll.addEventListener("click",()=>{
+    const rest=[];for(let n=1;n<=90;n++)if(!st.called.includes(n))rest.push(n);
+    if(!rest.length)return;
+    const before=Object.keys(computeWon()).length;
+    roll.disabled=true;ball.classList.add("roll");
+    const t=setInterval(()=>{ball.textContent=AR(1+rnd(90))},70);
+    setTimeout(()=>{clearInterval(t);ball.classList.remove("roll");
+      const n=chooseNumber(rest);st.called.push(n);store.set("tombola-called-v2",st);
+      const won=render();
+      try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
+      try{if(document.getElementById("spk").checked&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(String(n));u.lang="en-US";speechSynthesis.cancel();speechSynthesis.speak(u)}}catch(e){}
+      const keys=Object.keys(won);
+      if(keys.length>before){const k=keys.find(x=>won[x].n===n);if(k!==undefined)celebrate(STAGES[k][0],won[k].w.join(", "))}
+    },1200);
+  });
+  let armed=false;const rs=document.getElementById("reset");
+  rs.addEventListener("click",()=>{
+    if(!armed){armed=true;rs.textContent="Tap again to confirm";setTimeout(()=>{armed=false;rs.textContent="Start a new game"},4000);return}
+    st={called:[]};store.set("tombola-called-v2",st);board.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));ball.textContent="?";armed=false;rs.textContent="Start a new game";render();
+  });
+  render();
+}
+function initCheckin(id){
+  document.getElementById("play").style.display="none";document.getElementById("checkin").style.display="block";
+  const present=store.get("tombola-present")||[],had=present.includes(id);
+  if(!had){present.push(id);store.set("tombola-present",present)}
+  document.getElementById("cin-name").textContent=GUESTS[id];
+  document.getElementById("cin-msg").textContent=had?"Already checked in":"Checked in ✓ now a player";
+  document.getElementById("toadm").addEventListener("click",()=>{location.hash=ADMIN});
+  try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}
+}
+let hid=(location.hash||"").slice(1);
+const isAdminDev=!!store.get("tombola-admin");
+if(hid!==ADMIN&&!GUESTS[hid]&&!isAdminDev){hid=store.get("tombola-me")||""}
+if(GUESTS[hid]&&!isAdminDev)store.set("tombola-me",hid);
+function codeScreen(){
+  document.getElementById("play").style.display="none";document.getElementById("codeScr").style.display="block";
+  document.getElementById("tgo").addEventListener("click",()=>{
+    const c=document.getElementById("tcode").value.trim().toLowerCase();
+    if(GUESTS[c]){if(isAdminDev)location.hash=c;else{store.set("tombola-me",c);location.reload()}}
+    else document.getElementById("terr").textContent="Incorrect code, please check it and try again";
+  });
+}
+if(hid===ADMIN){store.set("tombola-admin",1);initCaller()}
+else if(GUESTS[hid]){isAdminDev?initCheckin(hid):initPlayer(hid)}
+else codeScreen();
+window.addEventListener("hashchange",()=>location.reload());
+</script>
+</body>
+</html>
