@@ -2531,14 +2531,12 @@ const me=CFG.guests[gidv];
 const drawBtn=document.getElementById("draw");
 if(me){
   const kid=isKid(me);
-  const group=CFG.names.filter(n=>isKid(n)===kid);
-  const r=rng(CFG.seed+(kid?"-kids":"-adults")), order=group.slice();
-  for(let i=order.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
-  const target=order[(order.indexOf(me)+1)%order.length];
+  const GIFT={"admucf": "كيرلس جوليان", "57syct": "مينا روماني", "az72ms": "امال نعيم", "gx3uve": "انطوانيت نعيم", "uj4mw2": "اماني نعيم", "av25kt": "مارفينووو", "ph6w6c": "مريم روماني", "6a4b4n": "كاترين روماني", "abhxt6": "طنط جيهان", "5eyeyh": "مرقص عادل", "tzzn9k": "ابو سيفين كمال", "h4ysja": "جوليان فاروق", "r3r29t": "جرمين جوليان", "6qda4p": "كيرلس خطيب مريم", "cs4nq3": "طوني نعيم", "x6xwfe": "مارينا فرج", "refk6g": "ايمان نعيم", "827v8x": "روماني فكري", "5tvag8": "جرجس زكريا", "amejbh": "عمو فواد", "cq6yej": "اسطفانوس فواد", "ayghsa": "سارة فواد", "gc28c8": "ايريني ديمتري", "j5q2nd": "مادونا جوليان", "cs3azy": "كيرلس فواد", "2n78qj": "مايكل مرقص (طفل)", "b8j2mb": "موسى اسطفانوس (طفل)", "hsxm8v": "جوناثان كيرلس (طفل)", "88pp3q": "ماثيو مرقص (طفل)", "7d24y4": "جاسون جرجس (طفل)", "v63vy6": "روز كيرلس (طفلة)"};
+  const target=GIFT[gidv];
   const inv=document.getElementById("inv");inv.textContent="دعوة خاصة إلى: "+clean(me);inv.style.display="block";
   document.getElementById("budget").textContent=kid?CFG.kidsBudget:"ميزانية الهدية: من ١٠٠ جنيه";
   if(kid)document.getElementById("kidnote").style.display="block";
-  drawBtn.addEventListener("click",()=>{document.getElementById("target").textContent=clean(target);document.getElementById("res").style.display="block"});
+  drawBtn.addEventListener("click",()=>{if(window.__dodge&&window.__dodge())return;document.getElementById("target").textContent=clean(target);document.getElementById("res").style.display="block"});
 }else{
   drawBtn.style.display="none";
   document.getElementById("budget").textContent="اكتب كودك أولًا لتعرف من ستُهديه.";
@@ -2672,6 +2670,37 @@ function initPuzzle(){
     v.src=VID;h.appendChild(v);
     const p=v.play();if(p&&p.catch)p.catch(()=>{});
   });
+})();
+
+/* ===== مقلب: زرار القرعة بيجري من إيدك ===== */
+(function(){
+  const btn=document.getElementById("draw");if(!btn||!me)return;
+  const key="inv-drawn-"+gidv;let done=false;try{done=localStorage.getItem(key)==="1"}catch(e){}
+  let left=done?0:4+Math.floor(Math.random()*3),locked=false;
+  const msgs=["هههه استنى! الزرار هرب منك 🏃","قربت... بس لأ 😜","الزرار بيقولك: أنا مش جاهز لسه!","بالراحة عليه 🐢 هو خايف منك","تاني؟! هو بيتفرج عليك وبيضحك 😂","خلاص تعبت منك 😅 هرجع مكاني... اضغط دلوقتي!"];
+  const note=document.createElement("div");note.className="note";note.style.cssText="min-height:28px;font-weight:700;font-size:16px;color:#a8212b";
+  btn.after(note);
+  btn.style.transition="transform .22s ease";
+  if(left>0){btn.style.width="62%";btn.style.margin="14px auto 6px";btn.style.display="block";btn.style.position="relative";note.textContent="اضغط الزر لتعرف من ستُهديه 😇"}
+  function dodge(){
+    if(locked)return true;
+    if(left<=0)return false;
+    left--;
+    if(left>0){
+      const dx=(Math.random()<.5?-1:1)*(40+Math.random()*60),dy=(Math.random()<.5?-1:1)*(20+Math.random()*60);
+      btn.style.transform="translate("+dx+"px,"+dy+"px) rotate("+((Math.random()-.5)*18)+"deg)";
+      note.textContent=msgs[Math.min(msgs.length-2,(msgs.length-2)-left+1>msgs.length-2?msgs.length-2:Math.floor(Math.random()*(msgs.length-1)))];
+      try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
+    }else{
+      locked=true;note.textContent=msgs[msgs.length-1];
+      btn.style.transform="translate(0,70px) rotate(-8deg)";
+      setTimeout(()=>{btn.style.transform="none";btn.style.width="100%";btn.style.margin="6px 0";locked=false},1100);
+    }
+    return true;
+  }
+  window.__dodge=dodge;
+  btn.addEventListener("pointerdown",()=>{if(left>0||locked)dodge()});
+  btn.addEventListener("click",()=>{if(left<=0&&!locked){try{localStorage.setItem(key,"1")}catch(e){}note.textContent=""}});
 })();
 </script>
 </body>
