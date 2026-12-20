@@ -1,0 +1,9 @@
+{
+    "workbench.colorTheme": "Dark Modern",
+    "security.workspace.trust.untrustedFiles": "open",
+    "editor.formatOnSave": true,
+    "editor.unicodeHighlight.nonBasicASCII": false,
+    "editor.mouseWheelZoom": true,
+    "editor.formatOnPaste": true,
+    "claudeCode.preferredLocation": "panel"
+}
